@@ -1,0 +1,8 @@
+allowBuilds:
+  '@parcel/watcher': true
+  bcrypt: true
+  unrs-resolver: true
+onlyBuiltDependencies:
+  - bcrypt
+  - '@parcel/watcher'
+  - unrs-resolver

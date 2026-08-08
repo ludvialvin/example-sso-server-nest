@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head><title>Silent Auth Check</title></head>
+<body>
+  <script>
+    // Memanggil API silent refresh menggunakan cookie SSO domain ini
+    fetch('/api/auth/silent-refresh', {
+      method: 'POST',
+      credentials: 'include'
+    })
+    .then(res => {
+      if (!res.ok) throw new Error('Unauthenticated');
+      return res.json();
+    })
+    .then(data => {
+      // Kirim Token kembali ke aplikasi Nuxt pembuka iframe
+      window.parent.postMessage({
+        type: 'SSO_SILENT_AUTH_SUCCESS',
+        accessToken: data.accessToken,
+        user: data.user
+      }, '*');
+    })
+    .catch(() => {
+      window.parent.postMessage({
+        type: 'SSO_SILENT_AUTH_FAILED'
+      }, '*');
+    });
+  </script>
+</body>
+</html>

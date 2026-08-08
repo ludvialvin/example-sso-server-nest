@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Admin · SSO Enterprise</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="font-sans min-h-screen bg-slate-100 text-slate-900 antialiased">
+  <nav class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3 font-bold text-white">
+        <div class="w-9 h-9 rounded-[10px] bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-base shadow-lg shadow-blue-500/35">◆</div>
+        <span class="text-lg">SSO Enterprise</span>
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-md px-2 py-0.5">Admin</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-sm text-slate-300 truncate max-w-[220px]">{{user.email}}</span>
+        <button id="logoutBtn" class="text-sm font-semibold text-slate-200 bg-slate-800 hover:bg-red-500/20 hover:text-red-300 border border-slate-700 rounded-lg px-3.5 py-2 transition cursor-pointer">Keluar</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-6 py-10">
+    <header class="mb-8">
+      <h1 class="text-3xl font-bold tracking-tight">Dashboard Admin</h1>
+      <p class="text-sm text-slate-500 mt-1">Ringkasan aktivitas dan analytics server SSO.</p>
+    </header>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Total User</p>
+        <p class="text-3xl font-bold">{{stats.totalUsers}}</p>
+        <p class="text-xs text-slate-400 mt-1">Akun terdaftar</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Total Login</p>
+        <p class="text-3xl font-bold">{{stats.totalLogins}}</p>
+        <p class="text-xs text-slate-400 mt-1">Sejak awal tercatat</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">User Aktif</p>
+        <p class="text-3xl font-bold">{{stats.activeUsers}}</p>
+        <p class="text-xs text-slate-400 mt-1">Pernah login</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Login Hari Ini</p>
+        <p class="text-3xl font-bold">{{stats.loginsToday}}</p>
+        <p class="text-xs text-slate-400 mt-1">Dalam 24 jam terakhir</p>
+      </div>
+    </div>
+
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-7 mb-8">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-lg font-bold">Aktivitas Login (14 Hari)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Jumlah login per hari</p>
+        </div>
+      </div>
+      {{#if hasLogins}}
+        <div class="flex items-end gap-1.5 h-40">
+          {{#each loginsPerDay}}
+            <div class="flex-1 flex flex-col items-center justify-end gap-1.5 group" title="{{count}} login">
+              <span class="text-[10px] font-semibold text-slate-500 opacity-0 group-hover:opacity-100 transition">{{count}}</span>
+              <div class="w-full max-w-[38px] rounded-t-md bg-gradient-to-t from-blue-700 to-cyan-500 transition-all duration-300 group-hover:from-blue-600 group-hover:to-cyan-400" style="height: {{heightPct}}%"></div>
+              <span class="text-[10px] text-slate-400 truncate">{{label}}</span>
+            </div>
+          {{/each}}
+        </div>
+      {{else}}
+        <p class="text-sm text-slate-400 py-10 text-center">Belum ada data login.</p>
+      {{/if}}
+    </section>
+
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-7">
+        <div class="mb-5">
+          <h2 class="text-lg font-bold">Jumlah Login per User</h2>
+          <p class="text-xs text-slate-500 mt-0.5">User mana saja yang paling sering login</p>
+        </div>
+        {{#if loginsPerUser.length}}
+          <ul class="divide-y divide-slate-100">
+            {{#each loginsPerUser}}
+              <li class="flex items-center justify-between gap-4 py-3">
+                <div class="min-w-0 flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs font-bold shrink-0">{{firstLetter email}}</div>
+                  <span class="text-sm font-medium truncate">{{email}}</span>
+                </div>
+                <div class="flex items-center gap-4 shrink-0">
+                  <span class="text-xs text-slate-400">{{lastLogin}}</span>
+                  <span class="inline-flex items-center gap-1 text-sm font-bold text-blue-700 bg-blue-50 border border-blue-100 rounded-lg px-2.5 py-1">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    {{logins}}×
+                  </span>
+                </div>
+              </li>
+            {{/each}}
+          </ul>
+        {{else}}
+          <p class="text-sm text-slate-400 py-10 text-center">Belum ada data login.</p>
+        {{/if}}
+      </section>
+
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-7">
+        <div class="mb-5">
+          <h2 class="text-lg font-bold">Aktivitas Login Terbaru</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Riwayat login terakhir di SSO Server</p>
+        </div>
+        {{#if recentLogins.length}}
+          <div class="overflow-x-auto -mx-2">
+            <table class="w-full text-sm min-w-[420px]">
+              <thead>
+                <tr class="text-left text-xs uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                  <th class="px-2 py-2.5 font-semibold">User</th>
+                  <th class="px-2 py-2.5 font-semibold">IP</th>
+                  <th class="px-2 py-2.5 font-semibold">Waktu</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                {{#each recentLogins}}
+                  <tr class="align-top">
+                    <td class="px-2 py-3">
+                      <span class="font-medium block truncate max-w-[200px]">{{email}}</span>
+                      <span class="text-xs text-slate-400 block truncate max-w-[260px]" title="{{userAgent}}">{{userAgent}}</span>
+                    </td>
+                    <td class="px-2 py-3 font-mono text-xs text-slate-500">{{ip}}</td>
+                    <td class="px-2 py-3 text-xs text-slate-500 whitespace-nowrap">{{loggedInAt}}</td>
+                  </tr>
+                {{/each}}
+              </tbody>
+            </table>
+          </div>
+        {{else}}
+          <p class="text-sm text-slate-400 py-10 text-center">Belum ada aktivitas login.</p>
+        {{/if}}
+      </section>
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST' });
+      } finally {
+        window.location.href = '/login';
+      }
+    });
+  </script>
+</body>
+</html>

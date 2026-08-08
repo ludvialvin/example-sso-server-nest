@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+@source "../views/**/*.hbs";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
